@@ -1,0 +1,330 @@
+[
+  {
+    "quotation_no": "QN-261114-3250-1-test",
+    "date": "2026-11-14",
+    "total_kwp": 5,
+    "customer": {
+      "id": "f9e36c85-fc82-43fe-ab49-2cc5f5f4ae5c",
+      "name": "cn",
+      "address": "add",
+      "created_at": "2026-11-14T04:51:08.842545+00:00",
+      "updated_at": "2026-11-14T04:51:08.842545+00:00",
+      "project_type": "Agricultural Solar Pump",
+      "contact_number": "321654987"
+    },
+    "project_details": [
+      {
+        "sr_no": 1,
+        "description": "5 KW Solar Rooftop System",
+        "price": 10000,
+        "remark": ""
+      },
+      {
+        "sr_no": 2,
+        "description": "GST",
+        "price": 2000,
+        "remark": "With GST"
+      },
+      {
+        "sr_no": 3,
+        "description": "Total System Cost Paid by Customer",
+        "price": 12000,
+        "remark": ""
+      },
+      {
+        "sr_no": 4,
+        "description": "Central Government Subsidy",
+        "price": -660,
+        "remark": "Credit to Bank"
+      },
+      {
+        "sr_no": 5,
+        "description": "Gujarat Government Subsidy",
+        "price": -340,
+        "remark": "Credit to Bank"
+      }
+    ],
+    "bill_of_materials": [
+      {
+        "sr_no": 1,
+        "item_name": "Solar Panel",
+        "make": "WAREE BI FACIAL",
+        "qty": "4"
+      },
+      {
+        "sr_no": 2,
+        "item_name": "Solar Inverter",
+        "make": "UTL SOLAR",
+        "qty": "1"
+      },
+      {
+        "sr_no": 3,
+        "item_name": "Solar Structure",
+        "make": "HDG Galvanized 2 MM For Legs And Rafter",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 4,
+        "item_name": "ACDC Box",
+        "make": "L & T",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 5,
+        "item_name": "AC Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 6,
+        "item_name": "DC Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      }
+    ],
+    "roi_metrics": {
+      "monthly_gen_kwh": 688,
+      "annual_gen_kwh": 8268,
+      "thirty_year_gen_kwh": 234216,
+      "monthly_savings_inr": 4135,
+      "annual_savings_inr": 49615,
+      "thirty_year_savings_inr": "INR 14.05 Lakhs",
+      "payback_period_years": "0.2 Years",
+      "annual_roi_percent": "451.0%",
+      "co2_tonnes": 193,
+      "trees_planted": 308
+    },
+    "total_system_cost": 12000,
+    "central_subsidy": 660,
+    "state_subsidy": 340,
+    "grand_total": 11000,
+    "id": "ab47dd33-2848-4fbb-b97b-4cbe043a61ce",
+    "created_at": "2026-11-14T04:51:08.122Z",
+    "customer_id": "f9e36c85-fc82-43fe-ab49-2cc5f5f4ae5c"
+  },
+  {
+    "quotation_no": "QN-261113-9001",
+    "date": "2026-11-13",
+    "total_kwp": 4.5,
+    "customer": {
+      "id": "35364f60-bdec-4515-b1c6-7fc9ec2d88b2",
+      "name": "MAHESHWARI RAMESHBHAI",
+      "address": "MANDVI - KUTCH",
+      "created_at": "2026-11-13T17:57:13.282466+00:00",
+      "updated_at": "2026-11-13T17:57:13.282466+00:00",
+      "project_type": "Rural ( Residence )",
+      "contact_number": "9825012345"
+    },
+    "project_details": [
+      {
+        "sr_no": 1,
+        "description": "4.5 KW Solar Rooftop System",
+        "price": 235000,
+        "remark": ""
+      },
+      {
+        "sr_no": 2,
+        "description": "GST",
+        "price": 11750,
+        "remark": "With GST"
+      },
+      {
+        "sr_no": 3,
+        "description": "Total System Cost Paid by Customer",
+        "price": 246750,
+        "remark": ""
+      },
+      {
+        "sr_no": 4,
+        "description": "Central Government Subsidy",
+        "price": -78000,
+        "remark": "Credit to Bank"
+      },
+      {
+        "sr_no": 5,
+        "description": "Gujarat Government Subsidy",
+        "price": -40000,
+        "remark": "Credit to Bank"
+      }
+    ],
+    "bill_of_materials": [
+      {
+        "sr_no": 1,
+        "item_name": "Solar Panel",
+        "make": "WAREE 540W",
+        "qty": "8"
+      },
+      {
+        "sr_no": 2,
+        "item_name": "Solar Inverter",
+        "make": "UTL SOLAR 5KW",
+        "qty": "1"
+      }
+    ],
+    "total_system_cost": 246750,
+    "central_subsidy": 78000,
+    "state_subsidy": 40000,
+    "grand_total": 128750,
+    "id": "77cc7a7b-1c53-4ed7-a2a3-68ddc15cfc1e",
+    "created_at": "2026-11-13T17:57:12.289Z",
+    "roi_metrics": {
+      "monthly_gen_kwh": 619,
+      "annual_gen_kwh": 7442,
+      "thirty_year_gen_kwh": 210794,
+      "monthly_savings_inr": 3720,
+      "annual_savings_inr": 44658,
+      "thirty_year_savings_inr": "INR 12.65 Lakhs",
+      "payback_period_years": "2.9 Years",
+      "annual_roi_percent": "34.7%",
+      "co2_tonnes": 173,
+      "trees_planted": 276
+    },
+    "customer_id": "35364f60-bdec-4515-b1c6-7fc9ec2d88b2"
+  },
+  {
+    "quotation_no": "QN-1516905114012026",
+    "date": "2026-11-05",
+    "total_kwp": 2.18,
+    "customer": {
+      "name": "SANIRAJSINH JADEJA",
+      "address": "MADHAPAR -BHUJ",
+      "contact_number": "8141824424",
+      "project_type": "Rural ( Residence )"
+    },
+    "project_details": [
+      {
+        "sr_no": 1,
+        "description": "2.18 KW Solar Rooftop System",
+        "price": 123809,
+        "remark": ""
+      },
+      {
+        "sr_no": 2,
+        "description": "GST",
+        "price": 6190,
+        "remark": "With GST"
+      },
+      {
+        "sr_no": 3,
+        "description": "Total System Cost Paid by Customer",
+        "price": 129999,
+        "remark": ""
+      },
+      {
+        "sr_no": 4,
+        "description": "Central Government Subsidy",
+        "price": -63240,
+        "remark": "Credit to Bank"
+      },
+      {
+        "sr_no": 5,
+        "description": "Gujarat Government Subsidy",
+        "price": -34050,
+        "remark": "Credit to Bank"
+      }
+    ],
+    "bill_of_materials": [
+      {
+        "sr_no": 1,
+        "item_name": "Solar Panel",
+        "make": "WAREE BI FACIAL",
+        "qty": "4"
+      },
+      {
+        "sr_no": 2,
+        "item_name": "Solar Inverter",
+        "make": "UTL SOLAR",
+        "qty": "1"
+      },
+      {
+        "sr_no": 3,
+        "item_name": "Solar Structure",
+        "make": "HDG Galvanized 2 MM For Legs And Rafter",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 4,
+        "item_name": "ACDC Box",
+        "make": "L & T",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 5,
+        "item_name": "AC Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 6,
+        "item_name": "DC Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 7,
+        "item_name": "Earthing Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 8,
+        "item_name": "Earthing Kit",
+        "make": "Standard",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 9,
+        "item_name": "Other Accessories",
+        "make": "Standard",
+        "qty": "As Per Required"
+      }
+    ],
+    "roi_metrics": {
+      "monthly_gen_kwh": 300,
+      "annual_gen_kwh": 3605,
+      "thirty_year_gen_kwh": 102118,
+      "monthly_savings_inr": 1803,
+      "annual_savings_inr": 21633,
+      "thirty_year_savings_inr": "INR 6.13 Lakhs",
+      "payback_period_years": "1.5 Years",
+      "annual_roi_percent": "66.1%",
+      "co2_tonnes": 84,
+      "trees_planted": 134
+    },
+    "total_system_cost": 129999,
+    "central_subsidy": 63240,
+    "state_subsidy": 34050,
+    "grand_total": 32709,
+    "id": "1b2934e9-770c-4b1b-8e30-25a014c6e9e1",
+    "created_at": "2026-11-13T17:46:36.907Z"
+  },
+  {
+    "id": "7043c349-719e-461a-be58-3a963ea41347",
+    "quotation_no": "QN-TEST-SYNC-99",
+    "date": "2026-11-13",
+    "total_kwp": 3.2,
+    "customer": {
+      "name": "JADEJA HARSHVARDHAN",
+      "address": "BHUJ - KUTCH",
+      "contact_number": "9898098980",
+      "project_type": "Rural ( Residence )"
+    },
+    "project_details": [
+      {
+        "sr_no": 1,
+        "description": "3.2 KW Solar Rooftop System",
+        "price": 160000,
+        "remark": ""
+      }
+    ],
+    "bill_of_materials": [
+      {
+        "sr_no": 1,
+        "item_name": "Solar Panel",
+        "make": "WAREE 540W",
+        "qty": "6"
+      }
+    ],
+    "grand_total": 65000
+  }
+]

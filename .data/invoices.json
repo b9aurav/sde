@@ -1,0 +1,86 @@
+[
+  {
+    "invoice_number": "INV-2611-474",
+    "date": "2026-11-14",
+    "due_date": "2026-12-14",
+    "customer": {
+      "name": "",
+      "address": "",
+      "contact_number": "",
+      "project_type": ""
+    },
+    "line_items": [
+      {
+        "sr_no": 1,
+        "description": "",
+        "hsn_sac": "",
+        "qty": 1,
+        "unit": "Nos",
+        "rate": 0,
+        "gst_percent": 18,
+        "gst_amount": 0,
+        "amount": 0,
+        "taxable_amount": 0
+      }
+    ],
+    "subtotal": 0,
+    "taxable_value": 0,
+    "cgst": 0,
+    "sgst": 0,
+    "round_off": 0,
+    "grand_total": 0,
+    "amount_in_words": "Zero Rupees Only",
+    "terms": [
+      "1. Warranty - 1 Year BOS.",
+      "2. 5 Years System Warranty.",
+      "3. Inverter - 8 Years & Panel 30 Year Warranty As Per Manufacturer Term & Conditions."
+    ],
+    "notes": "",
+    "with_gst": true,
+    "id": "d1e38726-67c0-4e1f-af8a-d1b819a54935",
+    "created_at": "2026-11-14T07:19:23.459Z"
+  },
+  {
+    "invoice_number": "INV-2611-149",
+    "date": "2026-11-14",
+    "due_date": "2026-12-14",
+    "customer": {
+      "id": "c3d76fad-579d-407d-ba5e-27a53f4ce2da",
+      "name": "KOLI BIJALBHAI ADHA BHAI",
+      "address": "RAYDHANPAR BHUJ KUTCH",
+      "created_at": "2026-11-14T06:00:18.500253+00:00",
+      "updated_at": "2026-11-14T06:00:18.500253+00:00",
+      "project_type": "Rural ( Agriculture / Pump )",
+      "contact_number": "901670791"
+    },
+    "line_items": [
+      {
+        "sr_no": 1,
+        "description": "5KW SOLAR PUMP I&C",
+        "hsn_sac": "",
+        "qty": 1,
+        "unit": "Nos",
+        "rate": 12711.86,
+        "gst_percent": 18,
+        "gst_amount": 2288.13,
+        "amount": 14999.99
+      }
+    ],
+    "subtotal": 12711.86,
+    "taxable_value": 12711.86,
+    "cgst": 1144.07,
+    "sgst": 1144.07,
+    "round_off": 0,
+    "grand_total": 15000,
+    "amount_in_words": "Fifteen Thousand Rupees Only",
+    "terms": [
+      "1. Warranty - 1 Year BOS.",
+      "2. 5 Years System Warranty.",
+      "3. Inverter - 8 Years & Panel 30 Year Warranty As Per Manufacturer Term & Conditions."
+    ],
+    "notes": "Only the installation work of the solar pump has been carried out. No materials or equipment of any kind have been provided with the solar pump.",
+    "id": "0660d191-0866-46e3-9dfb-6bbfeab9e747",
+    "created_at": "2026-11-14T06:00:17.265Z",
+    "customer_id": "c3d76fad-579d-407d-ba5e-27a53f4ce2da"
+  }
+]
