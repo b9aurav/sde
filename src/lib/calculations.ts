@@ -281,3 +281,89 @@ export function numberToWordsIndian(amount: number): string {
   return `${isNegative ? "Minus " : ""}${words} Rupees Only`;
 }
 
+/**
+ * Get today's local date in ISO YYYY-MM-DD format (avoids UTC day-shift)
+ */
+export function getTodayISODate(): string {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/**
+ * Format any stored date string (YYYY-MM-DD, ISO timestamp, or dd/mm/yyyy)
+ * into strict dd/mm/yyyy format for display and PDFs.
+ */
+export function formatDateDDMMYYYY(dateStr?: string | null): string {
+  if (!dateStr) return "";
+  const trimmed = String(dateStr).trim();
+  if (!trimmed) return "";
+
+  // Match ISO YYYY-MM-DD or YYYY-MM-DDTHH:mm...
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    const [, yyyy, mm, dd] = isoMatch;
+    return `${dd.padStart(2, "0")}/${mm.padStart(2, "0")}/${yyyy}`;
+  }
+
+  // Match already DD/MM/YYYY or D-M-YYYY
+  const dmyMatch = trimmed.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (dmyMatch) {
+    const [, dd, mm, yyyy] = dmyMatch;
+    return `${dd.padStart(2, "0")}/${mm.padStart(2, "0")}/${yyyy}`;
+  }
+
+  const parsed = new Date(trimmed);
+  if (!isNaN(parsed.getTime())) {
+    const dd = String(parsed.getDate()).padStart(2, "0");
+    const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+    const yyyy = parsed.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  return trimmed;
+}
+
+/**
+ * Parse a user-entered dd/mm/yyyy (or dd-mm-yyyy or ddmmyyyy) string
+ * into ISO YYYY-MM-DD if valid, otherwise return null.
+ */
+export function parseDDMMYYYYToISO(input: string): string | null {
+  const trimmed = input.trim();
+  let ddStr: string;
+  let mmStr: string;
+  let yyyyStr: string;
+
+  const sepMatch = trimmed.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  const compactMatch = trimmed.match(/^(\d{2})(\d{2})(\d{4})$/);
+
+  if (sepMatch) {
+    [, ddStr, mmStr, yyyyStr] = sepMatch;
+  } else if (compactMatch) {
+    [, ddStr, mmStr, yyyyStr] = compactMatch;
+  } else {
+    return null;
+  }
+
+  const day = Number(ddStr);
+  const month = Number(mmStr);
+  const year = Number(yyyyStr);
+
+  if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+
+  const check = new Date(year, month - 1, day);
+  if (
+    check.getFullYear() !== year ||
+    check.getMonth() !== month - 1 ||
+    check.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return `${yyyyStr}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+

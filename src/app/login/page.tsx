@@ -68,12 +68,12 @@ function LoginForm() {
             <div className="inline-flex p-3 rounded-2xl bg-white shadow-lg mb-4 hover:scale-105 transition-transform duration-300">
               <img
                 src="/logo.png"
-                alt="Shree Dwarkadhish Enterprises"
+                alt="Shree Dwarkadhish Enterprise"
                 className="h-10 w-auto object-contain"
               />
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              Shree Dwarkadhish Enterprises
+              Shree Dwarkadhish Enterprise
             </h1>
             <p className="text-xs font-semibold text-slate-400 mt-1 flex items-center justify-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />

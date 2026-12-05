@@ -1,8 +1,9 @@
 "use client";
 
-import React, { Suspense, useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ArrowLeft, Download, ExternalLink, Printer, Loader2, AlertTriangle, RefreshCw } from "lucide-react";
+import PdfCanvasViewer, { useIsMobileViewer } from "@/components/PdfCanvasViewer";
 
 function PreviewContent() {
   const searchParams = useSearchParams();
@@ -19,8 +20,11 @@ function PreviewContent() {
   const filename = `${type === "invoice" ? "Invoice" : "Quotation"}_${id}.pdf`;
 
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
+  const isMobileViewer = useIsMobileViewer();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
 
   const fetchPdf = async () => {
     if (!id) {
@@ -39,7 +43,13 @@ function PreviewContent() {
       if (blob.size === 0) {
         throw new Error("Received empty document from server");
       }
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+      }
       const url = URL.createObjectURL(blob);
+      blobUrlRef.current = url;
+      setPdfBytes(bytes);
       setBlobUrl(url);
     } catch (err: any) {
       console.error("PDF preview error:", err);
@@ -52,8 +62,9 @@ function PreviewContent() {
   useEffect(() => {
     fetchPdf();
     return () => {
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl);
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
       }
     };
   }, [apiUrl, id]);
@@ -133,7 +144,7 @@ function PreviewContent() {
       </div>
 
       {/* Embedded View / States */}
-      <div className="flex-1 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl relative flex items-center justify-center">
+      <div className="flex-1 min-h-0 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl relative flex items-center justify-center">
         {loading && (
           <div className="flex flex-col items-center gap-3 text-slate-400">
             <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
@@ -161,12 +172,16 @@ function PreviewContent() {
         )}
 
         {blobUrl && !loading && !error && (
-          <iframe
-            id="pdf-frame"
-            src={blobUrl}
-            className="w-full h-full border-none"
-            title="PDF Document"
-          />
+          isMobileViewer && pdfBytes ? (
+            <PdfCanvasViewer pdfBytes={pdfBytes} />
+          ) : (
+            <iframe
+              id="pdf-frame"
+              src={blobUrl}
+              className="w-full h-full border-none"
+              title="PDF Document"
+            />
+          )
         )}
       </div>
     </div>

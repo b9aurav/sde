@@ -1,4 +1,4 @@
-# Shree Dwarkadhish Enterprises - Solar Quotation & Invoicing Portal
+# Shree Dwarkadhish Enterprise - Solar Quotation & Invoicing Portal
 
 A full-stack enterprise web application built using **Next.js (React 19)**, **Supabase (PostgreSQL)**, and a serverless-friendly PDF generation engine powered by **PDFKit** to manage, store, and generate Solar Quotations and GST Tax Invoices.
 
@@ -15,7 +15,7 @@ A full-stack enterprise web application built using **Next.js (React 19)**, **Su
 - **`invoices` Table**: Stores `invoice_number`, date, due date, customer foreign key, and a **JSONB** column for:
   - `line_items`: Array of (`Description`, `HSN/SAC`, `Qty`, `Unit`, `Rate`, `GST %`, `GST Amount`, `Total Amount`).
   - Automated tax totals: `subtotal`, `taxable_value`, `cgst`, `sgst`, `round_off`, `grand_total`, and Indian currency `amount_in_words`.
-- Pre-seeded with authentic records from Shree Dwarkadhish Enterprises (`Sanirajsinh Jadeja` Quotation and `Koli Bijalbhai Adha Bhai` Tax Invoice).
+- Pre-seeded with authentic records from Shree Dwarkadhish Enterprise (`Sanirajsinh Jadeja` Quotation and `Koli Bijalbhai Adha Bhai` Tax Invoice).
 
 ### 2. Business Logic & Solar ROI Engine
 - **Solar System Performance & Financial ROI Calculations**:
@@ -119,4 +119,4 @@ d:/Projects/SDE/
 ---
 
 ## 📄 License
-Internal proprietary application for **Shree Dwarkadhish Enterprises**, Bhuj - Kutch, Gujarat.
+Internal proprietary application for **Shree Dwarkadhish Enterprise**, Bhuj - Kutch, Gujarat.

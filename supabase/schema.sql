@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Shree Dwarkadhish Enterprises - Database Schema
+-- Shree Dwarkadhish Enterprise - Database Schema
 -- Supabase / PostgreSQL Schema for Solar Quotations & Invoices Management
 -- ==============================================================================
 
@@ -73,7 +73,7 @@ CREATE POLICY "Public full access to quotations" ON quotations FOR ALL USING (tr
 CREATE POLICY "Public full access to invoices" ON invoices FOR ALL USING (true) WITH CHECK (true);
 
 -- ==============================================================================
--- Seed Data from Shree Dwarkadhish Enterprises Reference Documents
+-- Seed Data from Shree Dwarkadhish Enterprise Reference Documents
 -- ==============================================================================
 
 -- Seed Customer 1: Sanirajsinh Jadeja

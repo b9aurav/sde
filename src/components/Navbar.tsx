@@ -64,7 +64,7 @@ export default function Navbar() {
             <div className="h-10 px-2.5 py-1 rounded-xl bg-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
               <img
                 src="/logo.png"
-                alt="Shree Dwarkadhish Enterprises"
+                alt="Shree Dwarkadhish Enterprise"
                 className="h-7 w-auto object-contain"
               />
             </div>
@@ -73,7 +73,7 @@ export default function Navbar() {
                 Shree Dwarkadhish
               </span>
               <span className="text-xs text-slate-400 font-medium block">
-                Enterprises • Solar Portal
+                Enterprise • Solar Portal
               </span>
             </div>
           </Link>

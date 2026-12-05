@@ -1,6 +1,6 @@
 import PDFDocument from "pdfkit";
 import { Invoice } from "@/types";
-import { calculateInvoiceTotals } from "../calculations";
+import { calculateInvoiceTotals, formatDateDDMMYYYY, getTodayISODate } from "../calculations";
 import { drawCard, drawSdeLogo, drawCompanySignature } from "./drawings";
 
 function formatPdfCurrency(val: number | string | undefined | null): string {
@@ -29,7 +29,7 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<Buffer> {
         autoFirstPage: true,
         info: {
           Title: `Tax_Invoice_${invoice.invoice_number}`,
-          Author: "Shree Dwarkadhish Enterprises",
+          Author: "Shree Dwarkadhish Enterprise",
           Subject: "Tax Invoice",
         },
       });
@@ -64,15 +64,19 @@ function renderInvoicePage(
 
   doc.font("Helvetica-Bold").fontSize(15).fillColor("#0f172a");
   doc.text("Shree Dwarkadhish", 145, 34);
-  doc.text("Enterprises", 145, 50);
+  doc.text("Enterprise", 145, 50);
 
   // Top Right Contact Information
   const trX = 330;
+  const gstNumber = (process.env.COMPANY_GST_NUMBER || "24JPAPK9921Q1Z6").trim();
   doc.font("Helvetica").fontSize(8.5).fillColor("#334155");
-  doc.text("Shop No - 221, Shanti Chember Station", trX, 30, { align: "right", width: right - trX });
-  doc.text("Road, Bhuj - 370001", trX, 42, { align: "right", width: right - trX });
-  doc.text("shreedwrkadhishenterprise2@gmail.com", trX, 54, { align: "right", width: right - trX });
-  doc.text("Mo.8780307052", trX, 66, { align: "right", width: right - trX });
+  doc.text("Shop No - 221, Shanti Chember Station", trX, 28, { align: "right", width: right - trX });
+  doc.text("Road, Bhuj - 370001", trX, 40, { align: "right", width: right - trX });
+  doc.text("shreedwrkadhishenterprise2@gmail.com", trX, 52, { align: "right", width: right - trX });
+  if (gstNumber) {
+    doc.text(`GSTIN: ${gstNumber}`, trX, 64, { align: "right", width: right - trX });
+  }
+  doc.text("Mo.8780307052", trX, gstNumber ? 76 : 64, { align: "right", width: right - trX });
 
   // Accent Line
   doc.strokeColor("#1d4ed8").lineWidth(1.5).moveTo(left, 90).lineTo(right, 90).stroke();
@@ -102,12 +106,10 @@ function renderInvoicePage(
   doc.font("Helvetica").fontSize(8.5).fillColor("#475569");
   doc.text("Invoice:", invDetailsX, billY + 14);
   doc.text("Date:", invDetailsX, billY + 28);
-  doc.text("Due:", invDetailsX, billY + 40);
 
   doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#0f2537");
   doc.text(inv.invoice_number || "-", invDetailsX + 50, billY + 14);
-  doc.text(inv.date || new Date().toISOString().slice(0, 10), invDetailsX + 50, billY + 28);
-  doc.text(inv.due_date || "-", invDetailsX + 50, billY + 40);
+  doc.text(formatDateDDMMYYYY(inv.date || getTodayISODate()), invDetailsX + 50, billY + 28);
 
   // LINE ITEMS TABLE
   const tableY = 200;
@@ -267,7 +269,7 @@ function renderInvoicePage(
   const sigBlockY = summaryY + 30;
   const sigColW = right - rightColX;
   doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#0f172a");
-  doc.text("For Shree Dwarkadhish Enterprises", rightColX, sigBlockY, {
+  doc.text("For Shree Dwarkadhish Enterprise", rightColX, sigBlockY, {
     width: sigColW,
     align: "right",
   });

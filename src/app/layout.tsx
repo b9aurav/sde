@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Shree Dwarkadhish Enterprises | Solar Quotations & Invoices",
+  title: "Shree Dwarkadhish Enterprise | Solar Quotations & Invoices",
   description:
     "Enterprise solar plant quotation management, dynamic financial ROI reporting, and GST tax invoice generation system.",
   manifest: "/manifest.webmanifest",
@@ -58,7 +58,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1 pb-16">{children}</main>
         <footer className="border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-500">
-          <p>© 2026 Shree Dwarkadhish Enterprises. Save Electricity | Save Nature | Save Water.</p>
+          <p>© 2026 Shree Dwarkadhish Enterprise. Save Electricity | Save Nature | Save Water.</p>
           <p className="mt-1">Station Road, Bhuj - 370001 • shreedwrkadhishenterprise2@gmail.com • +91 8780307052</p>
         </footer>
       </body>

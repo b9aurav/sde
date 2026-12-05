@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import QuotationWizard from "@/components/QuotationWizard";
 
 export const metadata = {
-  title: "Create Solar Quotation | Shree Dwarkadhish Enterprises",
+  title: "Create Solar Quotation | Shree Dwarkadhish Enterprise",
   description: "Create official multi-page Solar Rooftop Quotation with ROI analysis",
 };
 

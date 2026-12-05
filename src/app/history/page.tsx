@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { getQuotations, getInvoices, deleteQuotation, deleteInvoice } from "@/lib/db";
 import { Quotation, Invoice } from "@/types";
-import { formatIndianCurrency } from "@/lib/calculations";
+import { formatIndianCurrency, formatDateDDMMYYYY } from "@/lib/calculations";
 import PdfViewerModal from "@/components/PdfViewerModal";
 
 export default function HistoryPage() {
@@ -101,7 +101,8 @@ export default function HistoryPage() {
       q.quotation_no?.toLowerCase().includes(term) ||
       q.customer?.name?.toLowerCase().includes(term) ||
       q.customer?.address?.toLowerCase().includes(term) ||
-      q.customer?.contact_number?.includes(term)
+      q.customer?.contact_number?.includes(term) ||
+      formatDateDDMMYYYY(q.date).includes(term)
     );
   });
 
@@ -111,7 +112,8 @@ export default function HistoryPage() {
       i.invoice_number?.toLowerCase().includes(term) ||
       i.customer?.name?.toLowerCase().includes(term) ||
       i.customer?.address?.toLowerCase().includes(term) ||
-      i.customer?.contact_number?.includes(term)
+      i.customer?.contact_number?.includes(term) ||
+      formatDateDDMMYYYY(i.date).includes(term)
     );
   });
 
@@ -236,7 +238,7 @@ export default function HistoryPage() {
                           {q.customer?.address} • {q.customer?.contact_number}
                         </div>
                       </td>
-                      <td className="px-5 py-4 text-slate-300">{q.date}</td>
+                      <td className="px-5 py-4 text-slate-300">{formatDateDDMMYYYY(q.date)}</td>
                       <td className="px-5 py-4">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-900/40 text-blue-300 font-semibold border border-blue-700/40">
                           <Zap className="w-3 h-3" />
@@ -290,7 +292,6 @@ export default function HistoryPage() {
                   <th className="px-5 py-3.5">Invoice No</th>
                   <th className="px-5 py-3.5">Billed To</th>
                   <th className="px-5 py-3.5">Invoice Date</th>
-                  <th className="px-5 py-3.5">Due Date</th>
                   <th className="px-5 py-3.5">Grand Total</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
@@ -298,7 +299,7 @@ export default function HistoryPage() {
               <tbody className="divide-y divide-slate-800/80">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center text-slate-400">
+                    <td colSpan={5} className="px-5 py-12 text-center text-slate-400">
                       <div className="flex flex-col items-center justify-center gap-3">
                         <Loader2 className="w-7 h-7 animate-spin text-emerald-500" />
                         <p className="text-xs font-semibold">Loading tax invoices...</p>
@@ -307,7 +308,7 @@ export default function HistoryPage() {
                   </tr>
                 ) : filteredInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-8 text-center text-slate-500">
+                    <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
                       No matching invoices found.
                     </td>
                   </tr>
@@ -323,8 +324,7 @@ export default function HistoryPage() {
                           {inv.customer?.address} • {inv.customer?.contact_number}
                         </div>
                       </td>
-                      <td className="px-5 py-4 text-slate-300">{inv.date}</td>
-                      <td className="px-5 py-4 text-slate-400">{inv.due_date || "-"}</td>
+                      <td className="px-5 py-4 text-slate-300">{formatDateDDMMYYYY(inv.date)}</td>
                       <td className="px-5 py-4 font-black text-white">
                         {formatIndianCurrency(inv.grand_total)}
                       </td>

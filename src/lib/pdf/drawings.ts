@@ -36,8 +36,8 @@ export function drawCompanyLogo(
       if (isDark) {
         // In dark banners, render a clean white rounded badge behind the logo for maximum contrast
         doc.roundedRect(x - 2, y - 2, width + 4, height + 4, 6)
-           .fillColor("#ffffff")
-           .fill();
+          .fillColor("#ffffff")
+          .fill();
       }
       doc.image(buf, x, y, {
         fit: [width, height],
@@ -76,17 +76,17 @@ export function drawLogoPlaceholder(
 
   // Placeholder label
   doc.font("Helvetica-Bold")
-     .fontSize(8.5)
-     .fillColor(isDark ? "#38bdf8" : "#1e40af");
+    .fontSize(8.5)
+    .fillColor(isDark ? "#38bdf8" : "#1e40af");
   doc.text("[ COMPANY LOGO ]", x, y + height / 2 - 9, {
     width: width,
     align: "center",
   });
 
   doc.font("Helvetica")
-     .fontSize(6.5)
-     .fillColor(isDark ? "#94a3b8" : "#64748b");
-  doc.text("Shree Dwarkadhish Enterprises", x, y + height / 2 + 3, {
+    .fontSize(6.5)
+    .fillColor(isDark ? "#94a3b8" : "#64748b");
+  doc.text("Shree Dwarkadhish Enterprise", x, y + height / 2 + 3, {
     width: width,
     align: "center",
   });
@@ -121,11 +121,11 @@ export function drawSignaturePlaceholder(
   doc.save();
   // Dashed boundary for official signature & stamp
   doc.roundedRect(x, y, width, height, 6)
-     .fillColor("#f8fafc")
-     .strokeColor("#94a3b8")
-     .lineWidth(0.8)
-     .dash(4, { space: 3 })
-     .fillAndStroke();
+    .fillColor("#f8fafc")
+    .strokeColor("#94a3b8")
+    .lineWidth(0.8)
+    .dash(4, { space: 3 })
+    .fillAndStroke();
 
   doc.undash();
 

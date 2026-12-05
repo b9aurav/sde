@@ -1,6 +1,11 @@
 import PDFDocument from "pdfkit";
 import { Quotation } from "@/types";
-import { calculateSolarROI, formatIndianNumber } from "../calculations";
+import {
+  calculateSolarROI,
+  formatIndianNumber,
+  formatDateDDMMYYYY,
+  getTodayISODate,
+} from "../calculations";
 import {
   drawCard,
   drawCompanyLogo,
@@ -18,7 +23,7 @@ export async function generateQuotationPdf(quotation: Quotation): Promise<Buffer
         autoFirstPage: true,
         info: {
           Title: `Quotation_${quotation.quotation_no}`,
-          Author: "Shree Dwarkadhish Enterprises",
+          Author: "Shree Dwarkadhish Enterprise",
           Subject: "Solar Rooftop System Quotation",
         },
       });
@@ -84,7 +89,7 @@ function renderPageFooter(doc: typeof PDFDocument, q: Quotation, pageNum: number
 
   doc.font("Helvetica").fontSize(7.5).fillColor("#64748b");
   doc.text(
-    `Shree Dwarkadhish Enterprises • Solar Quotation: ${q.quotation_no || "QN-OFFICIAL"}`,
+    `Shree Dwarkadhish Enterprise • Solar Quotation: ${q.quotation_no || "QN-OFFICIAL"}`,
     left,
     footerY + 5,
     { lineBreak: false }
@@ -116,7 +121,7 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
   // Company Name & Tagline on the right
   const textLeft = left + 145;
   doc.font("Helvetica-Bold").fontSize(17).fillColor("#0f172a");
-  doc.text("SHREE DWARKADHISH ENTERPRISES", textLeft, 36);
+  doc.text("SHREE DWARKADHISH ENTERPRISE", textLeft, 36);
 
   doc.font("Helvetica-Bold").fontSize(8).fillColor("#2563eb");
   doc.text("SOLAR ROOFTOP EPC CONTRACTOR & SYSTEM INTEGRATOR", textLeft, 56);
@@ -124,37 +129,64 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
   doc.font("Helvetica-Bold").fontSize(8).fillColor("#059669");
   doc.text("Save Electricity | Save Nature | Save Water", textLeft, 68);
 
-  // Metadata Strip (Contact, Email, Branch)
-  const metaY = 88;
-  doc.rect(left, metaY, width, 24).fillColor("#f8fafc").strokeColor("#e2e8f0").lineWidth(0.75).fillAndStroke();
+  // Metadata Strip (Contact, Email, GSTIN, Branch)
+  const gstNumber = (process.env.COMPANY_GST_NUMBER || "24JPAPK9921Q1Z6").trim();
+  const metaY = 86;
+  const metaH = gstNumber ? 32 : 24;
+  doc.rect(left, metaY, width, metaH).fillColor("#f8fafc").strokeColor("#e2e8f0").lineWidth(0.75).fillAndStroke();
 
-  const colW = width / 3;
-  // Contact
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
-  doc.text("CONTACT:", left + 10, metaY + 8);
-  doc.font("Helvetica-Bold").fontSize(7.5).fillColor("#0f172a");
-  doc.text("+91 8780307052", left + 54, metaY + 8);
+  if (gstNumber) {
+    const midX = left + width / 2;
+    // Row 1: Contact & Email
+    doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
+    doc.text("CONTACT:", left + 12, metaY + 6);
+    doc.font("Helvetica").fontSize(7.5).fillColor("#0f172a");
+    doc.text("+91 8780307052", left + 56, metaY + 6);
 
-  // Email
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
-  doc.text("EMAIL:", left + colW + 6, metaY + 8);
-  doc.font("Helvetica-Bold").fontSize(7.5).fillColor("#0f172a");
-  doc.text("shreedwrkadhishenterprise2@gmail.com", left + colW + 38, metaY + 8);
+    doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
+    doc.text("EMAIL:", midX + 12, metaY + 6);
+    doc.font("Helvetica").fontSize(7.5).fillColor("#0f172a");
+    doc.text("shreedwrkadhishenterprise2@gmail.com", midX + 46, metaY + 6);
 
-  // Branch
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
-  doc.text("BRANCH:", left + colW * 2 + 10, metaY + 8);
-  doc.font("Helvetica-Bold").fontSize(7.5).fillColor("#0f172a");
-  doc.text("Bhuj (Gujarat)", left + colW * 2 + 54, metaY + 8);
+    // Row 2: GSTIN & Branch
+    doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
+    doc.text("GSTIN:", left + 12, metaY + 19);
+    doc.font("Helvetica").fontSize(7.5).fillColor("#0f172a");
+    doc.text(gstNumber, left + 56, metaY + 19);
+
+    doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
+    doc.text("BRANCH:", midX + 12, metaY + 19);
+    doc.font("Helvetica").fontSize(7.5).fillColor("#0f172a");
+    doc.text("Bhuj (Gujarat)", midX + 54, metaY + 19);
+  } else {
+    const colW = width / 3;
+    // Contact
+    doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
+    doc.text("CONTACT:", left + 10, metaY + 8);
+    doc.font("Helvetica-Bold").fontSize(7.5).fillColor("#0f172a");
+    doc.text("+91 8780307052", left + 54, metaY + 8);
+
+    // Email
+    doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
+    doc.text("EMAIL:", left + colW + 6, metaY + 8);
+    doc.font("Helvetica-Bold").fontSize(7.5).fillColor("#0f172a");
+    doc.text("shreedwrkadhishenterprise2@gmail.com", left + colW + 38, metaY + 8);
+
+    // Branch
+    doc.font("Helvetica-Bold").fontSize(7).fillColor("#64748b");
+    doc.text("BRANCH:", left + colW * 2 + 10, metaY + 8);
+    doc.font("Helvetica-Bold").fontSize(7.5).fillColor("#0f172a");
+    doc.text("Bhuj (Gujarat)", left + colW * 2 + 54, metaY + 8);
+  }
 
   // Section Header: "PROJECT QUOTATION DETAILS"
-  const titleY = 122;
+  const titleY = gstNumber ? 128 : 122;
   doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a");
   doc.text("PROJECT QUOTATION DETAILS", 0, titleY, { align: "center", width: 595 });
   doc.rect(240, titleY + 16, 115, 2).fillColor("#1d4ed8").fill();
 
   // Customer Information Card (2-Columns)
-  const infoCardY = 146;
+  const infoCardY = gstNumber ? 152 : 146;
   const infoCardH = 68;
   drawCard(doc, left, infoCardY, width, infoCardH, 6, "#f8fafc", "#e2e8f0", 0.75);
 
@@ -171,7 +203,7 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
   doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#64748b");
   doc.text("Quotation Date:", rightX, infoCardY + 11);
   doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a");
-  doc.text(q.date || new Date().toISOString().slice(0, 10), rightX + 85, infoCardY + 11);
+  doc.text(formatDateDDMMYYYY(q.date || getTodayISODate()), rightX + 85, infoCardY + 11);
 
   // Row 2
   doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#64748b");
@@ -196,7 +228,7 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
   doc.text(q.quotation_no || "-", rightX + 85, infoCardY + 47);
 
   // PRICING TABLE
-  const tableY = 224;
+  const tableY = gstNumber ? 228 : 224;
   const colSr = 40;
   const colDesc = 232;
   const colPrice = 118;
@@ -217,12 +249,12 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
   const items = q.project_details && q.project_details.length > 0
     ? q.project_details
     : [
-        { sr_no: 1, description: `${q.total_kwp} KW Solar Rooftop System`, price: 123809, remark: "" },
-        { sr_no: 2, description: "GST", price: 6190, remark: "With GST" },
-        { sr_no: 3, description: "Total System Cost Paid by Customer", price: 129999, remark: "" },
-        { sr_no: 4, description: "Central Government Subsidy", price: -63240, remark: "Credit to Bank" },
-        { sr_no: 5, description: "Gujarat Government Subsidy", price: -34050, remark: "Credit to Bank" },
-      ];
+      { sr_no: 1, description: `${q.total_kwp} KW Solar Rooftop System`, price: 123809, remark: "" },
+      { sr_no: 2, description: "GST", price: 6190, remark: "With GST" },
+      { sr_no: 3, description: "Total System Cost Paid by Customer", price: 129999, remark: "" },
+      { sr_no: 4, description: "Central Government Subsidy", price: -63240, remark: "Credit to Bank" },
+      { sr_no: 5, description: "Gujarat Government Subsidy", price: -34050, remark: "Credit to Bank" },
+    ];
 
   let currentY = tableY + 26;
   const rowHeight = 24;
@@ -351,9 +383,9 @@ function renderPage2(doc: typeof PDFDocument, q: Quotation) {
   drawCompanyLogo(doc, left, 26, 110, 42, false);
 
   doc.font("Helvetica-Bold").fontSize(10).fillColor("#0f172a");
-  doc.text("SHREE DWARKADHISH ENTERPRISES", left + 125, 32);
+  doc.text("SHREE DWARKADHISH ENTERPRISE", left + 125, 32);
   doc.font("Helvetica").fontSize(7.5).fillColor("#64748b");
-  doc.text(`Solar Quotation: ${q.quotation_no || "QN-OFFICIAL"}  |  Date: ${q.date || ""}`, left + 125, 46);
+  doc.text(`Solar Quotation: ${q.quotation_no || "QN-OFFICIAL"}  |  Date: ${formatDateDDMMYYYY(q.date)}`, left + 125, 46);
 
   doc.strokeColor("#e2e8f0").lineWidth(0.6).moveTo(left, 74).lineTo(right, 74).stroke();
 
@@ -389,16 +421,16 @@ function renderPage2(doc: typeof PDFDocument, q: Quotation) {
   const bom = q.bill_of_materials && q.bill_of_materials.length > 0
     ? q.bill_of_materials
     : [
-        { sr_no: 1, item_name: "Solar Panel", make: "WAREE BI FACIAL", qty: "4" },
-        { sr_no: 2, item_name: "Solar Inverter", make: "UTL SOLAR", qty: "1" },
-        { sr_no: 3, item_name: "Solar Structure", make: "HDG Galvanized 2 MM For Legs And Rafter", qty: "As Per Required" },
-        { sr_no: 4, item_name: "ACDC Box", make: "L & T", qty: "As Per Required" },
-        { sr_no: 5, item_name: "AC Cable", make: "Polycab", qty: "As Per Required" },
-        { sr_no: 6, item_name: "DC Cable", make: "Polycab", qty: "As Per Required" },
-        { sr_no: 7, item_name: "Earthing Cable", make: "Polycab", qty: "As Per Required" },
-        { sr_no: 8, item_name: "Earthing Kit", make: "Standard", qty: "As Per Required" },
-        { sr_no: 9, item_name: "Other Accessories", make: "Standard", qty: "As Per Required" },
-      ];
+      { sr_no: 1, item_name: "Solar Panel", make: "WAREE BI FACIAL", qty: "4" },
+      { sr_no: 2, item_name: "Solar Inverter", make: "UTL SOLAR", qty: "1" },
+      { sr_no: 3, item_name: "Solar Structure", make: "HDG Galvanized 2 MM For Legs And Rafter", qty: "As Per Required" },
+      { sr_no: 4, item_name: "ACDC Box", make: "L & T", qty: "As Per Required" },
+      { sr_no: 5, item_name: "AC Cable", make: "Polycab", qty: "As Per Required" },
+      { sr_no: 6, item_name: "DC Cable", make: "Polycab", qty: "As Per Required" },
+      { sr_no: 7, item_name: "Earthing Cable", make: "Polycab", qty: "As Per Required" },
+      { sr_no: 8, item_name: "Earthing Kit", make: "Standard", qty: "As Per Required" },
+      { sr_no: 9, item_name: "Other Accessories", make: "Standard", qty: "As Per Required" },
+    ];
 
   let currentY = tableY + 26;
   const rowHeight = 30;
@@ -445,7 +477,7 @@ function renderPage2(doc: typeof PDFDocument, q: Quotation) {
 
   doc.font("Helvetica").fontSize(7.5).fillColor("#64748b");
   doc.text(
-    "All bill of materials supplied and installed by Shree Dwarkadhish Enterprises strictly comply with MNRE & DISCOM standards.",
+    "All bill of materials supplied and installed by Shree Dwarkadhish Enterprise strictly comply with MNRE & DISCOM standards.",
     left + 16,
     cardTopY + 28
   );
@@ -520,7 +552,7 @@ function renderPage3(doc: typeof PDFDocument, q: Quotation, roi: ReturnType<type
   drawCompanyLogo(doc, left, 26, 110, 42, false);
 
   doc.font("Helvetica-Bold").fontSize(10).fillColor("#0f172a");
-  doc.text("SHREE DWARKADHISH ENTERPRISES", left + 125, 32);
+  doc.text("SHREE DWARKADHISH ENTERPRISE", left + 125, 32);
   doc.font("Helvetica").fontSize(7.5).fillColor("#64748b");
   doc.text(`Financial Model: ${q.total_kwp} kWp Solar Plant  |  Ref: ${q.quotation_no || ""}`, left + 125, 46);
 
@@ -724,7 +756,7 @@ function renderPage4(doc: typeof PDFDocument, q: Quotation) {
   drawCompanyLogo(doc, left, 26, 110, 42, false);
 
   doc.font("Helvetica-Bold").fontSize(10).fillColor("#0f172a");
-  doc.text("SHREE DWARKADHISH ENTERPRISES", left + 125, 32);
+  doc.text("SHREE DWARKADHISH ENTERPRISE", left + 125, 32);
   doc.font("Helvetica").fontSize(7.5).fillColor("#64748b");
   doc.text(`Commercial Terms & Scope of Work  |  Quotation: ${q.quotation_no || ""}`, left + 125, 46);
 
@@ -826,7 +858,7 @@ function renderPage4(doc: typeof PDFDocument, q: Quotation) {
   // Details on Right
   const detailsX = left + 138;
   doc.font("Helvetica-Bold").fontSize(12).fillColor("#ffffff");
-  doc.text("SHREE DWARKADHISH ENTERPRISES", detailsX, bannerY + 14);
+  doc.text("SHREE DWARKADHISH ENTERPRISE", detailsX, bannerY + 14);
 
   doc.font("Helvetica-Bold").fontSize(7).fillColor("#38bdf8");
   doc.text("POWERING A GREEN FUTURE • SAVE ELECTRICITY | SAVE NATURE | SAVE WATER", detailsX, bannerY + 30);

@@ -1,4 +1,4 @@
-const CACHE_NAME = "sde-solar-cache-v1";
+const CACHE_NAME = "sde-solar-cache-v3";
 
 const PRECACHE_ASSETS = [
   "/",
@@ -58,7 +58,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/icons/") ||
     url.pathname.endsWith(".png") ||
     url.pathname.endsWith(".ico") ||
-    url.pathname.endsWith(".jpg")
+    url.pathname.endsWith(".jpg") ||
+    url.pathname.endsWith(".mjs")
   ) {
     event.respondWith(
       caches.match(event.request).then((cachedResponse) => {
@@ -72,7 +73,7 @@ self.addEventListener("fetch", (event) => {
                 });
               }
             })
-            .catch(() => {});
+            .catch(() => { });
           return cachedResponse;
         }
 

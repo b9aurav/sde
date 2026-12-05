@@ -71,7 +71,7 @@ export interface Invoice {
   customer_id?: string;
   invoice_number: string;
   date: string;
-  due_date: string;
+  due_date?: string;
   customer: Customer;
   line_items: LineItem[];
   subtotal: number;

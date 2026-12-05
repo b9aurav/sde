@@ -4,10 +4,11 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-    // 1. Allow public auth endpoints, service worker, and web app manifest
+    // 1. Allow public auth endpoints, service worker, PDF.js worker, and web app manifest
     if (
       pathname.startsWith("/api/auth/") ||
       pathname === "/sw.js" ||
+      pathname === "/pdf.worker.min.mjs" ||
       pathname === "/manifest.webmanifest" ||
       pathname === "/manifest.json"
     ) {
@@ -55,7 +56,7 @@ export async function proxy(request: NextRequest) {
        * - favicon.ico, sw.js, manifest.json, manifest.webmanifest
        * - static images and assets
        */
-      "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|manifest\\.webmanifest|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest|json)$).*)",
+      "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|pdf\\.worker\\.min\\.mjs|manifest\\.webmanifest|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest|json|mjs)$).*)",
     ],
   };
 

@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["pdfkit", "ws"],
   cacheComponents: true,
   partialPrefetching: true,
+  allowedDevOrigins: ["192.168.1.37"]
 };
 
 export default nextConfig;

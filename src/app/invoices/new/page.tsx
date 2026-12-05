@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import InvoiceForm from "@/components/InvoiceForm";
 
 export const metadata = {
-  title: "Create Tax Invoice | Shree Dwarkadhish Enterprises",
+  title: "Create Tax Invoice | Shree Dwarkadhish Enterprise",
   description: "Create official GST Tax Invoice with automated calculations and words conversion",
 };
 

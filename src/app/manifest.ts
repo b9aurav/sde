@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Shree Dwarkadhish Enterprises - Solar Portal",
+    name: "Shree Dwarkadhish Enterprise - Solar Portal",
     short_name: "SDE Solar",
     description: "Official Solar Rooftop ROI Quotation and GST Tax Invoice Portal",
     start_url: "/",

@@ -25,9 +25,11 @@ import {
   formatIndianNumber,
   formatIndianCurrency,
   generateQuotationNumber,
+  getTodayISODate,
 } from "@/lib/calculations";
 import { saveQuotation } from "@/lib/db";
 import PdfViewerModal from "./PdfViewerModal";
+import DateInput from "./DateInput";
 
 const DEFAULT_BOM: BillOfMaterialItem[] = [
   { sr_no: 1, item_name: "Solar Panel", make: "", qty: "" },
@@ -102,7 +104,7 @@ export default function QuotationWizard() {
   useEffect(() => {
     // Generate fresh unique quotation number and today's date on form mount
     setQuotationNo(generateQuotationNumber());
-    setDate(new Date().toISOString().slice(0, 10));
+    setDate(getTodayISODate());
   }, []);
 
   // Sync System description when totalKwp changes
@@ -113,9 +115,9 @@ export default function QuotationWizard() {
       prev.map((item, idx) =>
         idx === 0
           ? {
-              ...item,
-              description: num > 0 ? `${num} KW Solar Rooftop System` : "Solar Rooftop System",
-            }
+            ...item,
+            description: num > 0 ? `${num} KW Solar Rooftop System` : "Solar Rooftop System",
+          }
           : item
       )
     );
@@ -125,7 +127,7 @@ export default function QuotationWizard() {
   const grandTotal = useMemo(() => {
     // Row 1: System Base Price
     const row1 = projectDetails[0] ? Number(projectDetails[0].price) || 0 : 0;
-    
+
     // Row 2: GST
     const gstRow = projectDetails.find(
       (p) => p.description.toLowerCase().trim() === "gst" || p.sr_no === 2
@@ -303,7 +305,7 @@ export default function QuotationWizard() {
             Solar Quotation Generator
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Create 4-page official Shree Dwarkadhish Enterprises Solar Quotations with dynamic ROI analysis.
+            Create 4-page official Shree Dwarkadhish Enterprise Solar Quotations with dynamic ROI analysis.
           </p>
         </div>
 
@@ -317,13 +319,12 @@ export default function QuotationWizard() {
             <button
               key={s.num}
               onClick={() => setCurrentStep(s.num)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                currentStep === s.num
-                  ? "bg-blue-600 text-white shadow-sm ring-2 ring-blue-500/30"
-                  : currentStep > s.num
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentStep === s.num
+                ? "bg-blue-600 text-white shadow-sm ring-2 ring-blue-500/30"
+                : currentStep > s.num
                   ? "bg-emerald-950 border border-emerald-500/40 text-emerald-300"
                   : "bg-slate-800 text-slate-400 hover:text-white"
-              }`}
+                }`}
             >
               <span>{s.num}.</span>
               <span>{s.label}</span>
@@ -368,11 +369,11 @@ export default function QuotationWizard() {
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Date *
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                    onChange={setDate}
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
                   />
                 </div>
 
@@ -528,11 +529,10 @@ export default function QuotationWizard() {
                   return (
                     <div
                       key={index}
-                      className={`p-3.5 sm:p-3 rounded-xl border transition-colors ${
-                        isSubsidy
-                          ? "bg-emerald-950/20 border-emerald-500/30"
-                          : "bg-slate-950 border-slate-800"
-                      }`}
+                      className={`p-3.5 sm:p-3 rounded-xl border transition-colors ${isSubsidy
+                        ? "bg-emerald-950/20 border-emerald-500/30"
+                        : "bg-slate-950 border-slate-800"
+                        }`}
                     >
                       {/* Mobile Top Header (hidden on sm+) */}
                       <div className="flex sm:hidden items-center justify-between mb-2.5 pb-2 border-b border-slate-800/80">
@@ -587,11 +587,10 @@ export default function QuotationWizard() {
                                 type="button"
                                 onClick={() => toggleSign(index)}
                                 title={isSubsidy ? "Negative (Subsidy). Click to make positive (+)" : "Positive. Click to make negative subsidy (−)"}
-                                className={`px-2 py-2 rounded-l-lg border border-r-0 text-xs font-black transition-colors select-none ${
-                                  isSubsidy
-                                    ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30"
-                                    : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white"
-                                }`}
+                                className={`px-2 py-2 rounded-l-lg border border-r-0 text-xs font-black transition-colors select-none ${isSubsidy
+                                  ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30"
+                                  : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white"
+                                  }`}
                               >
                                 {isSubsidy ? "−" : "+"}
                               </button>
@@ -601,11 +600,10 @@ export default function QuotationWizard() {
                                 value={item.price}
                                 onChange={(e) => handlePriceChange(index, e.target.value)}
                                 placeholder="0.00"
-                                className={`w-full px-2.5 py-2 rounded-r-lg bg-slate-900 border text-xs font-bold focus:ring-1 focus:outline-none ${
-                                  isSubsidy
-                                    ? "border-emerald-600 text-emerald-400 focus:ring-emerald-500"
-                                    : "border-slate-700 text-white focus:ring-blue-500"
-                                }`}
+                                className={`w-full px-2.5 py-2 rounded-r-lg bg-slate-900 border text-xs font-bold focus:ring-1 focus:outline-none ${isSubsidy
+                                  ? "border-emerald-600 text-emerald-400 focus:ring-emerald-500"
+                                  : "border-slate-700 text-white focus:ring-blue-500"
+                                  }`}
                               />
                             </div>
                           </div>

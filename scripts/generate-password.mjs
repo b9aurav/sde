@@ -7,7 +7,7 @@ const password = Array.from(crypto.randomBytes(length))
   .join("");
 
 console.log("\n========================================================");
-console.log("  Shree Dwarkadhish Enterprises - Password Generator");
+console.log("  Shree Dwarkadhish Enterprise - Password Generator");
 console.log("========================================================");
 console.log(`  Suggested Secure Password: ${password}`);
 console.log("\n  To use this password, update your .env file:");

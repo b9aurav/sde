@@ -21,7 +21,7 @@ import StatsCards from "@/components/StatsCards";
 import PdfViewerModal from "@/components/PdfViewerModal";
 import { getDashboardStats, deleteQuotation, deleteInvoice } from "@/lib/db";
 import { Quotation, Invoice } from "@/types";
-import { formatIndianCurrency } from "@/lib/calculations";
+import { formatIndianCurrency, formatDateDDMMYYYY } from "@/lib/calculations";
 
 export default function DashboardPage() {
   const [stats, setStats] = useState({
@@ -113,7 +113,7 @@ export default function DashboardPage() {
               <div className="bg-white p-2 rounded-xl shadow-md shrink-0">
                 <img
                   src="/logo.png"
-                  alt="Shree Dwarkadhish Enterprises"
+                  alt="Shree Dwarkadhish Enterprise"
                   className="h-9 w-auto object-contain"
                 />
               </div>
@@ -123,7 +123,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Shree Dwarkadhish Enterprises
+              Shree Dwarkadhish Enterprise
             </h1>
             <p className="text-sm sm:text-base text-slate-300 mt-2 font-medium">
               Save Electricity | Save Nature | Save Water. Generate official 4-page Solar ROI Quotations and GST Tax Invoices instantly.
@@ -216,7 +216,7 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2 text-xs text-slate-400 mt-1 flex-wrap">
                       <span className="font-mono text-slate-300">{q.quotation_no}</span>
                       <span className="text-slate-600">•</span>
-                      <span>{q.date}</span>
+                      <span>{formatDateDDMMYYYY(q.date)}</span>
                       <span className="hidden sm:inline text-slate-600">•</span>
                       <span className="hidden sm:inline font-semibold text-emerald-400">
                         Net: {formatIndianCurrency(q.grand_total)}
@@ -328,7 +328,7 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2 text-xs text-slate-400 mt-1 flex-wrap">
                       <span className="font-mono text-slate-300">{inv.invoice_number}</span>
                       <span className="text-slate-600">•</span>
-                      <span>{inv.date}</span>
+                      <span>{formatDateDDMMYYYY(inv.date)}</span>
                       <span className="hidden sm:inline text-slate-600">•</span>
                       <span className="hidden sm:inline font-semibold text-white">
                         Total: {formatIndianCurrency(inv.grand_total)}

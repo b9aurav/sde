@@ -21,9 +21,11 @@ import {
   formatIndianCurrency,
   numberToWordsIndian,
   generateInvoiceNumber,
+  getTodayISODate,
 } from "@/lib/calculations";
 import { saveInvoice } from "@/lib/db";
 import PdfViewerModal from "./PdfViewerModal";
+import DateInput from "./DateInput";
 
 export default function InvoiceForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,7 +46,6 @@ export default function InvoiceForm() {
   // Invoice Details (Auto-generated on mount)
   const [invoiceNumber, setInvoiceNumber] = useState("");
   const [date, setDate] = useState("");
-  const [dueDate, setDueDate] = useState("");
 
   // Line Items
   const [lineItems, setLineItems] = useState<LineItem[]>([
@@ -75,12 +76,9 @@ export default function InvoiceForm() {
   };
 
   useEffect(() => {
-    // Generate fresh unique invoice number and dates on form mount
+    // Generate fresh unique invoice number and date on form mount
     setInvoiceNumber(generateInvoiceNumber());
-    const now = new Date();
-    setDate(now.toISOString().slice(0, 10));
-    const nextMonth = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-    setDueDate(nextMonth.toISOString().slice(0, 10));
+    setDate(getTodayISODate());
   }, []);
 
   // Global With GST State for Invoice Summary
@@ -129,7 +127,6 @@ export default function InvoiceForm() {
       const payload: Invoice = {
         invoice_number: invoiceNumber,
         date,
-        due_date: dueDate,
         customer: {
           name: customerName,
           address,
@@ -263,29 +260,16 @@ export default function InvoiceForm() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Invoice Date *
-                    </label>
-                    <input
-                      type="date"
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Due Date
-                    </label>
-                    <input
-                      type="date"
-                      value={dueDate}
-                      onChange={(e) => setDueDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Invoice Date *
+                  </label>
+                  <DateInput
+                    value={date}
+                    onChange={setDate}
+                    required
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
                 </div>
 
                 <div>
