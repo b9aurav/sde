@@ -261,9 +261,10 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
 
   items.forEach((item, index) => {
     const isSubsidy =
+      item.role === "deduction" ||
       (typeof item.price === "string" && item.price.startsWith("-")) ||
       Number(item.price) < 0 ||
-      item.description.toLowerCase().includes("subsidy");
+      (!item.role && item.description.toLowerCase().includes("subsidy"));
 
     // Row Background
     if (isSubsidy) {
@@ -287,8 +288,9 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
     doc.text(item.description, left + colSr + 12, currentY + 7, { width: colDesc - 20 });
 
     // Price
-    const priceVal = Number(item.price);
-    const priceFormatted = (priceVal < 0 ? "- " : "") + formatIndianNumber(Math.abs(priceVal)) + "/-";
+    const priceVal = Number(item.price) || 0;
+    const showNegative = priceVal < 0 || (isSubsidy && priceVal > 0);
+    const priceFormatted = (showNegative ? "- " : "") + formatIndianNumber(Math.abs(priceVal)) + "/-";
     doc.font("Helvetica-Bold").fontSize(8.5).fillColor(isSubsidy ? "#047857" : "#0f172a");
     doc.text(priceFormatted, left + colSr + colDesc + 10, currentY + 7, {
       width: colPrice - 20,
@@ -304,13 +306,25 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
     currentY += rowHeight;
   });
 
-  // Grand Total Row
+  // Grand Total Row (reconcile legacy records where deduction was stored positive without subtraction)
+  const positiveSubsidySum = items
+    .filter(
+      (item) =>
+        (item.role === "deduction" || (!item.role && item.description.toLowerCase().includes("subsidy"))) &&
+        Number(item.price) > 0
+    )
+    .reduce((sum, item) => sum + Number(item.price), 0);
+  const netGrandTotal =
+    positiveSubsidySum > 0 && Number(q.grand_total) === Number(q.total_system_cost)
+      ? Math.max(0, Number(q.grand_total) - positiveSubsidySum)
+      : q.grand_total;
+
   doc.rect(left, currentY, width, 28).fillColor("#0f172a").fill();
   doc.font("Helvetica-Bold").fontSize(9.5).fillColor("#ffffff");
   doc.text("Net Grand Total (After Central & Gujarat Subsidies)", left + 14, currentY + 9);
 
   doc.font("Helvetica-Bold").fontSize(11).fillColor("#38bdf8");
-  doc.text(`${formatIndianNumber(q.grand_total)}/-`, left + colSr + colDesc + 10, currentY + 8, {
+  doc.text(`${formatIndianNumber(netGrandTotal)}/-`, left + colSr + colDesc + 10, currentY + 8, {
     width: colPrice - 20,
     align: "right",
   });

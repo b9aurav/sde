@@ -68,30 +68,14 @@ export default function QuotationWizard() {
 
   // Step 2: Project Details Rows & GST Toggle
   const [withGst, setWithGst] = useState<boolean>(true);
+  const [gstPercent, setGstPercent] = useState<string | number>(5);
   const [projectDetails, setProjectDetails] = useState<ProjectDetailItem[]>([
-    { sr_no: 1, description: "Solar Rooftop System", price: "", remark: "" },
-    { sr_no: 2, description: "GST", price: "", remark: "With GST" },
-    { sr_no: 3, description: "Total System Cost Paid by Customer", price: "", remark: "" },
-    { sr_no: 4, description: "Central Government Subsidy", price: "", remark: "Credit to Bank" },
-    { sr_no: 5, description: "Gujarat Government Subsidy", price: "", remark: "Credit to Bank" },
+    { sr_no: 1, description: "", price: "", remark: "" },
   ]);
 
   // Handle toggling With GST
   const handleToggleWithGst = (checked: boolean) => {
     setWithGst(checked);
-    setProjectDetails((prev) => {
-      const updated = [...prev];
-      const gstIdx = updated.findIndex(
-        (p) => p.description.toLowerCase().trim() === "gst" || p.sr_no === 2
-      );
-      if (gstIdx !== -1) {
-        updated[gstIdx] = {
-          ...updated[gstIdx],
-          remark: checked ? "With GST" : "Plus GST",
-        };
-      }
-      return updated;
-    });
   };
 
   // Step 3: Bill of Materials
@@ -107,59 +91,35 @@ export default function QuotationWizard() {
     setDate(getTodayISODate());
   }, []);
 
-  // Sync System description when totalKwp changes
   const handleKwpChange = (val: string | number) => {
     setTotalKwp(val);
-    const num = Number(val);
-    setProjectDetails((prev) =>
-      prev.map((item, idx) =>
-        idx === 0
-          ? {
-            ...item,
-            description: num > 0 ? `${num} KW Solar Rooftop System` : "Solar Rooftop System",
-          }
-          : item
-      )
-    );
   };
 
-  // Grand Total Calculation
-  const grandTotal = useMemo(() => {
-    // Row 1: System Base Price
-    const row1 = projectDetails[0] ? Number(projectDetails[0].price) || 0 : 0;
+  const isNegativeRow = (item: ProjectDetailItem) =>
+    (typeof item.price === "string" && item.price.startsWith("-")) ||
+    Number(item.price) < 0;
 
-    // Row 2: GST
-    const gstRow = projectDetails.find(
-      (p) => p.description.toLowerCase().trim() === "gst" || p.sr_no === 2
-    );
-    const gstVal = gstRow ? Number(gstRow.price) || 0 : 0;
+  // Pure sign-based Quotation Summary (+ adds, - subtracts, With GST controls extra GST)
+  const summary = useMemo(() => {
+    const positiveSum = projectDetails
+      .filter((item) => Number(item.price) > 0)
+      .reduce((sum, item) => sum + (Number(item.price) || 0), 0);
 
-    // Row 3: Total System Cost
-    const totalCostRow = projectDetails.find(
-      (p) => p.description.toLowerCase().includes("total system cost") || p.sr_no === 3
-    );
+    const gstPct = Number(gstPercent) || 0;
+    const extraGst = withGst ? 0 : Math.round((positiveSum * gstPct) / 100);
+    const systemCost = positiveSum + extraGst;
 
-    // Subsidies (rows with negative values)
-    const subsidies = projectDetails
-      .filter((p) => Number(p.price) < 0)
-      .reduce((sum, item) => sum + Math.abs(Number(item.price) || 0), 0);
+    const deductionValues = projectDetails
+      .filter((item) => Number(item.price) < 0)
+      .map((item) => Math.abs(Number(item.price) || 0));
 
-    let systemCost = 0;
-    if (totalCostRow && Number(totalCostRow.price) > 0) {
-      if (withGst) {
-        // With GST: The calculation shouldn't add additional GST value
-        systemCost = Number(totalCostRow.price);
-      } else {
-        // Without GST: adds GST value on top
-        systemCost = Number(totalCostRow.price) + gstVal;
-      }
-    } else {
-      // Fallback: If no Row 3, take base price from Row 1
-      systemCost = withGst ? row1 : (row1 + gstVal);
-    }
+    const totalDeductions = deductionValues.reduce((sum, val) => sum + val, 0);
+    const grandTotal = Math.max(0, systemCost - totalDeductions);
 
-    return Math.max(0, systemCost - subsidies);
-  }, [projectDetails, withGst]);
+    return { positiveSum, extraGst, systemCost, deductionValues, totalDeductions, grandTotal };
+  }, [projectDetails, withGst, gstPercent]);
+
+  const grandTotal = summary.grandTotal;
 
   // Dynamic ROI calculation based on kwp & net grand total
   const roiMetrics = useMemo(() => {
@@ -204,7 +164,7 @@ export default function QuotationWizard() {
       ...prev,
       {
         sr_no: prev.length + 1,
-        description: "Additional Solar Component",
+        description: "",
         price: "",
         remark: "",
       },
@@ -250,12 +210,25 @@ export default function QuotationWizard() {
   const handleSaveAndGenerate = async () => {
     setIsSubmitting(true);
     try {
-      const totalCostRow = projectDetails.find(
-        (p) => p.description.toLowerCase().includes("total system cost") || p.sr_no === 3
-      );
-      const totalSystemCost = totalCostRow ? Number(totalCostRow.price) || grandTotal : grandTotal;
-      const centralSub = Math.abs(Number(projectDetails[3]?.price) || 0);
-      const stateSub = Math.abs(Number(projectDetails[4]?.price) || 0);
+      const totalSystemCost = summary.systemCost || grandTotal;
+      const centralSub = summary.deductionValues[0] || 0;
+      const stateSub = summary.deductionValues.slice(1).reduce((sum, v) => sum + v, 0);
+
+      const mappedDetails = projectDetails.map((item) => ({
+        sr_no: item.sr_no,
+        description: item.description,
+        price: Number(item.price) || 0,
+        remark: item.remark,
+      }));
+
+      if (!withGst && summary.extraGst > 0) {
+        mappedDetails.push({
+          sr_no: mappedDetails.length + 1,
+          description: `GST (${Number(gstPercent) || 0}%)`,
+          price: summary.extraGst,
+          remark: "Plus GST",
+        });
+      }
 
       const payload: Quotation = {
         quotation_no: quotationNo,
@@ -268,10 +241,7 @@ export default function QuotationWizard() {
           contact_number: contactNumber,
           project_type: projectType,
         },
-        project_details: projectDetails.map((item) => ({
-          ...item,
-          price: Number(item.price) || 0,
-        })),
+        project_details: mappedDetails,
         bill_of_materials: bomList,
         roi_metrics: roiMetrics,
         total_system_cost: totalSystemCost,
@@ -494,7 +464,7 @@ export default function QuotationWizard() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {/* With GST Toggle Checkbox */}
                   <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer text-xs font-semibold text-slate-200 hover:text-white transition-colors select-none">
                     <input
@@ -508,6 +478,21 @@ export default function QuotationWizard() {
                       {withGst ? "Included" : "+ Add Extra"}
                     </span>
                   </label>
+
+                  {!withGst && (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-amber-500/40 text-xs">
+                      <span className="text-amber-300 font-semibold">GST</span>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        value={gstPercent}
+                        onChange={(e) => setGstPercent(e.target.value)}
+                        className="w-12 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-white text-xs font-bold text-center focus:outline-none focus:ring-1 focus:ring-amber-400"
+                      />
+                      <span className="text-slate-400 font-bold">%</span>
+                    </div>
+                  )}
 
                   <button
                     type="button"
@@ -523,13 +508,11 @@ export default function QuotationWizard() {
               {/* Table of Pricing items */}
               <div className="space-y-3">
                 {projectDetails.map((item, index) => {
-                  const isSubsidy =
-                    (typeof item.price === "string" && item.price.startsWith("-")) ||
-                    Number(item.price) < 0;
+                  const isNegative = isNegativeRow(item);
                   return (
                     <div
                       key={index}
-                      className={`p-3.5 sm:p-3 rounded-xl border transition-colors ${isSubsidy
+                      className={`p-3.5 sm:p-3 rounded-xl border transition-colors ${isNegative
                         ? "bg-emerald-950/20 border-emerald-500/30"
                         : "bg-slate-950 border-slate-800"
                         }`}
@@ -540,8 +523,8 @@ export default function QuotationWizard() {
                           <span className="w-6 h-6 rounded-md bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center">
                             {item.sr_no}
                           </span>
-                          <span className={`text-xs font-semibold ${isSubsidy ? "text-emerald-400" : "text-slate-300"}`}>
-                            {isSubsidy ? "Subsidy / Deduction" : `Pricing Item #${item.sr_no}`}
+                          <span className={`text-xs font-semibold ${isNegative ? "text-emerald-400" : "text-slate-300"}`}>
+                            {isNegative ? "Deduction" : `Line Item #${item.sr_no}`}
                           </span>
                         </div>
                         <button
@@ -586,13 +569,13 @@ export default function QuotationWizard() {
                               <button
                                 type="button"
                                 onClick={() => toggleSign(index)}
-                                title={isSubsidy ? "Negative (Subsidy). Click to make positive (+)" : "Positive. Click to make negative subsidy (−)"}
-                                className={`px-2 py-2 rounded-l-lg border border-r-0 text-xs font-black transition-colors select-none ${isSubsidy
+                                title={isNegative ? "Negative (subtracted). Click to make positive (+)" : "Positive (added). Click to make negative (−)"}
+                                className={`px-2 py-2 rounded-l-lg border border-r-0 text-xs font-black transition-colors select-none ${isNegative
                                   ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30"
                                   : "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white"
                                   }`}
                               >
-                                {isSubsidy ? "−" : "+"}
+                                {isNegative ? "−" : "+"}
                               </button>
                               <input
                                 type="text"
@@ -600,7 +583,7 @@ export default function QuotationWizard() {
                                 value={item.price}
                                 onChange={(e) => handlePriceChange(index, e.target.value)}
                                 placeholder="0.00"
-                                className={`w-full px-2.5 py-2 rounded-r-lg bg-slate-900 border text-xs font-bold focus:ring-1 focus:outline-none ${isSubsidy
+                                className={`w-full px-2.5 py-2 rounded-r-lg bg-slate-900 border text-xs font-bold focus:ring-1 focus:outline-none ${isNegative
                                   ? "border-emerald-600 text-emerald-400 focus:ring-emerald-500"
                                   : "border-slate-700 text-white focus:ring-blue-500"
                                   }`}
@@ -644,8 +627,10 @@ export default function QuotationWizard() {
                   <span className="text-xs uppercase font-bold text-blue-300 tracking-wider block">
                     Calculated Net Grand Total
                   </span>
-                  <span className="text-xs text-slate-400">
-                    Net Investment after Central & Gujarat State Government Subsidies
+                  <span className="text-xs text-slate-400 block">
+                    {!withGst && summary.extraGst > 0
+                      ? `Charges (${formatIndianCurrency(summary.positiveSum)}) + GST ${Number(gstPercent) || 0}% (${formatIndianCurrency(summary.extraGst)}) − Deductions (${formatIndianCurrency(summary.totalDeductions)})`
+                      : "Net Investment after Deductions"}
                   </span>
                 </div>
                 <div className="text-2xl font-black text-white">

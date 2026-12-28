@@ -39,7 +39,21 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<Buffer> {
       doc.on("end", () => resolve(Buffer.concat(chunks)));
       doc.on("error", (err: Error) => reject(err));
 
-      const totals = calculateInvoiceTotals(invoice.line_items || [], invoice.with_gst ?? true);
+      const inferredWithGst =
+        invoice.with_gst !== undefined
+          ? invoice.with_gst
+          : !(
+              (Number(invoice.cgst) > 0 || Number(invoice.sgst) > 0) &&
+              Math.abs(Number(invoice.subtotal) - Number(invoice.taxable_value)) < 0.05 &&
+              Math.abs(
+                Number(invoice.taxable_value) +
+                  Number(invoice.cgst) +
+                  Number(invoice.sgst) -
+                  Number(invoice.grand_total)
+              ) <= 1
+            );
+
+      const totals = calculateInvoiceTotals(invoice.line_items || [], inferredWithGst);
 
       renderInvoicePage(doc, invoice, totals);
 

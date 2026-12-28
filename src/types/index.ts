@@ -7,11 +7,14 @@ export interface Customer {
   created_at?: string;
 }
 
+export type ProjectDetailRole = "charge" | "gst" | "subtotal" | "deduction";
+
 export interface ProjectDetailItem {
   sr_no: number;
   description: string;
   price: number | string;
   remark: string;
+  role?: ProjectDetailRole;
 }
 
 export interface BillOfMaterialItem {
