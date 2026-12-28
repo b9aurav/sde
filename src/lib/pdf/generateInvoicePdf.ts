@@ -112,6 +112,12 @@ function renderInvoicePage(
   doc.text(inv.customer?.address || "-", left, billY + 28);
   doc.text(inv.customer?.contact_number || "-", left, billY + 40);
 
+  const customerGst = (inv.gst_number || inv.customer?.gst_number || "").trim();
+  if (customerGst) {
+    doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#0f2537");
+    doc.text(`GSTIN: ${customerGst}`, left, billY + 52);
+  }
+
   // Invoice Details on the Right
   const invDetailsX = 380;
   doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#0f2537");
@@ -126,7 +132,7 @@ function renderInvoicePage(
   doc.text(formatDateDDMMYYYY(inv.date || getTodayISODate()), invDetailsX + 50, billY + 28);
 
   // LINE ITEMS TABLE
-  const tableY = 200;
+  const tableY = customerGst ? 206 : 200;
   const colIndex = 30;
   const colDesc = 175;
   const colHsn = 48;

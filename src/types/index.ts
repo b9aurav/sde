@@ -3,6 +3,7 @@ export interface Customer {
   name: string;
   address: string;
   contact_number: string;
+  gst_number?: string;
   project_type: string;
   created_at?: string;
 }
@@ -87,6 +88,7 @@ export interface Invoice {
   terms?: string[];
   notes?: string;
   with_gst?: boolean;
+  gst_number?: string;
   created_at?: string;
 }
 

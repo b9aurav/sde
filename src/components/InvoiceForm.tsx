@@ -41,6 +41,7 @@ export default function InvoiceForm() {
   const [customerName, setCustomerName] = useState("");
   const [address, setAddress] = useState("");
   const [contactNumber, setContactNumber] = useState("");
+  const [gstNumber, setGstNumber] = useState("");
   const [projectType, setProjectType] = useState("");
 
   // Invoice Details (Auto-generated on mount)
@@ -124,6 +125,7 @@ export default function InvoiceForm() {
   const handleSaveAndGenerate = async () => {
     setIsSubmitting(true);
     try {
+      const trimmedGst = gstNumber.trim().toUpperCase();
       const payload: Invoice = {
         invoice_number: invoiceNumber,
         date,
@@ -132,6 +134,7 @@ export default function InvoiceForm() {
           address,
           contact_number: contactNumber,
           project_type: projectType,
+          ...(trimmedGst ? { gst_number: trimmedGst } : {}),
         },
         line_items: totals.line_items,
         subtotal: totals.subtotal,
@@ -144,6 +147,7 @@ export default function InvoiceForm() {
         terms,
         notes,
         with_gst: withGst,
+        ...(trimmedGst ? { gst_number: trimmedGst } : {}),
       };
 
       const saved = await saveInvoice(payload);
@@ -225,6 +229,20 @@ export default function InvoiceForm() {
                     onChange={(e) => setContactNumber(e.target.value)}
                     placeholder="Enter contact phone number"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    GST Number <span className="text-slate-500 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={gstNumber}
+                    onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
+                    placeholder="Enter customer GSTIN (e.g. 24ABCDE1234F1Z5)"
+                    maxLength={15}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-xs uppercase focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>

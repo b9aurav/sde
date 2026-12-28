@@ -113,6 +113,8 @@ export default function HistoryPage() {
       i.customer?.name?.toLowerCase().includes(term) ||
       i.customer?.address?.toLowerCase().includes(term) ||
       i.customer?.contact_number?.includes(term) ||
+      i.gst_number?.toLowerCase().includes(term) ||
+      i.customer?.gst_number?.toLowerCase().includes(term) ||
       formatDateDDMMYYYY(i.date).includes(term)
     );
   });

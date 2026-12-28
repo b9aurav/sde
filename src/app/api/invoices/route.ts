@@ -51,6 +51,8 @@ export async function POST(req: NextRequest) {
     const supabase = getSupabaseClient();
     if (supabase) {
       let customerId = invoiceToSave.customer_id;
+      const customerGst = invoiceToSave.gst_number || invoiceToSave.customer?.gst_number || null;
+
       if (!customerId && invoiceToSave.customer?.name) {
         const { data: custData, error: custErr } = await supabase
           .from("customers")
@@ -58,6 +60,7 @@ export async function POST(req: NextRequest) {
             name: invoiceToSave.customer.name,
             address: invoiceToSave.customer.address || "",
             contact_number: invoiceToSave.customer.contact_number || "",
+            gst_number: customerGst,
             project_type: invoiceToSave.customer.project_type || "Rural ( Residence )",
           })
           .select("id")
@@ -78,6 +81,7 @@ export async function POST(req: NextRequest) {
             invoice_number: invoiceToSave.invoice_number,
             date: invoiceToSave.date,
             due_date: invoiceToSave.due_date,
+            gst_number: customerGst,
             line_items: invoiceToSave.line_items,
             subtotal: invoiceToSave.subtotal,
             taxable_value: invoiceToSave.taxable_value,

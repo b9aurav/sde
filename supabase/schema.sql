@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS customers (
     name TEXT NOT NULL,
     address TEXT,
     contact_number TEXT,
+    gst_number TEXT,
     project_type TEXT DEFAULT 'Rural ( Residence )',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -42,6 +43,7 @@ CREATE TABLE IF NOT EXISTS invoices (
     invoice_number TEXT UNIQUE NOT NULL,
     date DATE NOT NULL DEFAULT CURRENT_DATE,
     due_date DATE,
+    gst_number TEXT,
     line_items JSONB NOT NULL DEFAULT '[]'::jsonb,
     subtotal NUMERIC(12, 2) NOT NULL DEFAULT 0,
     taxable_value NUMERIC(12, 2) NOT NULL DEFAULT 0,
