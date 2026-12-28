@@ -1,5 +1,217 @@
 [
   {
+    "quotation_no": "QN-261228-8298",
+    "date": "2026-12-28",
+    "total_kwp": 5.22,
+    "with_gst": true,
+    "customer": {
+      "name": "test",
+      "address": "test",
+      "contact_number": "2435342",
+      "project_type": "Rural ( Residence )"
+    },
+    "project_details": [
+      {
+        "sr_no": 1,
+        "description": "5.22",
+        "price": 198000,
+        "remark": ""
+      },
+      {
+        "sr_no": 2,
+        "description": "gst",
+        "price": 6000,
+        "remark": ""
+      },
+      {
+        "sr_no": 3,
+        "description": "subsidy",
+        "price": -78000,
+        "remark": ""
+      }
+    ],
+    "bill_of_materials": [
+      {
+        "sr_no": 1,
+        "item_name": "Solar Panel",
+        "make": "",
+        "qty": ""
+      },
+      {
+        "sr_no": 2,
+        "item_name": "Solar Inverter",
+        "make": "",
+        "qty": ""
+      },
+      {
+        "sr_no": 3,
+        "item_name": "Solar Structure",
+        "make": "HDG Galvanized",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 4,
+        "item_name": "ACDC Box",
+        "make": "",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 5,
+        "item_name": "AC Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 6,
+        "item_name": "DC Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 7,
+        "item_name": "Earthing Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 8,
+        "item_name": "Earthing Kit",
+        "make": "Standard",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 9,
+        "item_name": "Other Accessories",
+        "make": "Standard",
+        "qty": "As Per Required"
+      }
+    ],
+    "roi_metrics": {
+      "monthly_gen_kwh": 718,
+      "annual_gen_kwh": 8632,
+      "thirty_year_gen_kwh": 244521,
+      "monthly_savings_inr": 4315,
+      "annual_savings_inr": 51799,
+      "thirty_year_savings_inr": "INR 14.67 Lakhs",
+      "payback_period_years": "2.4 Years",
+      "annual_roi_percent": "41.1%",
+      "co2_tonnes": 201,
+      "trees_planted": 321
+    },
+    "total_system_cost": 204000,
+    "central_subsidy": 78000,
+    "state_subsidy": 0,
+    "grand_total": 126000,
+    "id": "d6753d24-7302-48e6-bc28-db351a3335da",
+    "created_at": "2026-12-28T14:13:33.190Z"
+  },
+  {
+    "quotation_no": "QN-261228-4333",
+    "date": "2026-12-28",
+    "total_kwp": 5.22,
+    "with_gst": true,
+    "customer": {
+      "name": "test",
+      "address": "test",
+      "contact_number": "23453",
+      "project_type": "Rural ( Residence )"
+    },
+    "project_details": [
+      {
+        "sr_no": 1,
+        "description": "5.22",
+        "price": 197000,
+        "remark": ""
+      },
+      {
+        "sr_no": 2,
+        "description": "gst",
+        "price": 6200,
+        "remark": ""
+      },
+      {
+        "sr_no": 3,
+        "description": "subsidy",
+        "price": -78000,
+        "remark": ""
+      }
+    ],
+    "bill_of_materials": [
+      {
+        "sr_no": 1,
+        "item_name": "Solar Panel",
+        "make": "",
+        "qty": ""
+      },
+      {
+        "sr_no": 2,
+        "item_name": "Solar Inverter",
+        "make": "",
+        "qty": ""
+      },
+      {
+        "sr_no": 3,
+        "item_name": "Solar Structure",
+        "make": "HDG Galvanized",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 4,
+        "item_name": "ACDC Box",
+        "make": "",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 5,
+        "item_name": "AC Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 6,
+        "item_name": "DC Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 7,
+        "item_name": "Earthing Cable",
+        "make": "Polycab",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 8,
+        "item_name": "Earthing Kit",
+        "make": "Standard",
+        "qty": "As Per Required"
+      },
+      {
+        "sr_no": 9,
+        "item_name": "Other Accessories",
+        "make": "Standard",
+        "qty": "As Per Required"
+      }
+    ],
+    "roi_metrics": {
+      "monthly_gen_kwh": 718,
+      "annual_gen_kwh": 8632,
+      "thirty_year_gen_kwh": 244521,
+      "monthly_savings_inr": 4315,
+      "annual_savings_inr": 51799,
+      "thirty_year_savings_inr": "INR 14.67 Lakhs",
+      "payback_period_years": "2.4 Years",
+      "annual_roi_percent": "41.4%",
+      "co2_tonnes": 201,
+      "trees_planted": 321
+    },
+    "total_system_cost": 203200,
+    "central_subsidy": 78000,
+    "state_subsidy": 0,
+    "grand_total": 125200,
+    "id": "88c9a4eb-abd6-4516-83b0-fe28f522328b",
+    "created_at": "2026-12-28T14:08:45.832Z"
+  },
+  {
     "quotation_no": "QN-261114-3250-1-test",
     "date": "2026-11-14",
     "total_kwp": 5,

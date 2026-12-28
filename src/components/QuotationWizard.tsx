@@ -101,9 +101,11 @@ export default function QuotationWizard() {
 
   // Pure sign-based Quotation Summary (+ adds, - subtracts, With GST controls extra GST)
   const summary = useMemo(() => {
-    const positiveSum = projectDetails
+    const positiveValues = projectDetails
       .filter((item) => Number(item.price) > 0)
-      .reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      .map((item) => Number(item.price) || 0);
+
+    const positiveSum = positiveValues.reduce((sum, val) => sum + val, 0);
 
     const gstPct = Number(gstPercent) || 0;
     const extraGst = withGst ? 0 : Math.round((positiveSum * gstPct) / 100);
@@ -116,7 +118,46 @@ export default function QuotationWizard() {
     const totalDeductions = deductionValues.reduce((sum, val) => sum + val, 0);
     const grandTotal = Math.max(0, systemCost - totalDeductions);
 
-    return { positiveSum, extraGst, systemCost, deductionValues, totalDeductions, grandTotal };
+    // Positive-only formula string (excluding negative deductions)
+    const positiveTerms = positiveValues.map((v) => formatIndianCurrency(v));
+    if (!withGst && extraGst > 0) {
+      positiveTerms.push(`${formatIndianCurrency(extraGst)} (GST ${gstPct}%)`);
+    }
+    const positiveFormula =
+      positiveTerms.length > 0
+        ? `${positiveTerms.join(" + ")} = ${formatIndianCurrency(systemCost)}`
+        : "Sum of all positive amounts (excluding negative deductions)";
+
+    // Full Net Grand Total calculation formula string
+    const netParts: string[] = [];
+    positiveValues.forEach((v, idx) => {
+      netParts.push(idx === 0 ? formatIndianCurrency(v) : `+ ${formatIndianCurrency(v)}`);
+    });
+    if (!withGst && extraGst > 0) {
+      netParts.push(
+        netParts.length === 0
+          ? `${formatIndianCurrency(extraGst)} (GST ${gstPct}%)`
+          : `+ ${formatIndianCurrency(extraGst)} (GST ${gstPct}%)`
+      );
+    }
+    deductionValues.forEach((v) => {
+      netParts.push(`− ${formatIndianCurrency(v)}`);
+    });
+    const netFormula =
+      netParts.length > 0
+        ? `${netParts.join(" ")} = ${formatIndianCurrency(grandTotal)}`
+        : formatIndianCurrency(0);
+
+    return {
+      positiveSum,
+      extraGst,
+      systemCost,
+      deductionValues,
+      totalDeductions,
+      grandTotal,
+      positiveFormula,
+      netFormula,
+    };
   }, [projectDetails, withGst, gstPercent]);
 
   const grandTotal = summary.grandTotal;
@@ -621,19 +662,32 @@ export default function QuotationWizard() {
                 })}
               </div>
 
-              {/* Grand Total Display */}
-              <div className="mt-6 p-4 rounded-xl bg-blue-950/40 border border-blue-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {/* Total System Cost Paid by Customer (All Positive Amounts Only) */}
+              <div className="mt-6 p-4 rounded-xl bg-slate-950 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-xs uppercase font-bold text-blue-300 tracking-wider block">
-                    Calculated Net Grand Total
+                  <span className="text-xs uppercase font-bold text-emerald-400 tracking-wider block">
+                    Total System Cost Paid by Customer
                   </span>
-                  <span className="text-xs text-slate-400 block">
-                    {!withGst && summary.extraGst > 0
-                      ? `Charges (${formatIndianCurrency(summary.positiveSum)}) + GST ${Number(gstPercent) || 0}% (${formatIndianCurrency(summary.extraGst)}) − Deductions (${formatIndianCurrency(summary.totalDeductions)})`
-                      : "Net Investment after Deductions"}
+                  <span className="text-xs text-slate-400 block mt-0.5">
+                    {summary.positiveFormula}
                   </span>
                 </div>
-                <div className="text-2xl font-black text-white">
+                <div className="text-xl font-extrabold text-white shrink-0">
+                  {formatIndianCurrency(summary.systemCost)}
+                </div>
+              </div>
+
+              {/* Net Grand Total Display (With Full Calculation) */}
+              <div className="mt-3 p-4 rounded-xl bg-blue-950/40 border border-blue-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs uppercase font-bold text-blue-300 tracking-wider block">
+                    Net Grand Total
+                  </span>
+                  <span className="text-xs text-slate-300 font-medium block mt-0.5">
+                    {summary.netFormula}
+                  </span>
+                </div>
+                <div className="text-2xl font-black text-white shrink-0">
                   {formatIndianCurrency(grandTotal)}
                 </div>
               </div>

@@ -306,7 +306,23 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
     currentY += rowHeight;
   });
 
-  // Grand Total Row (reconcile legacy records where deduction was stored positive without subtraction)
+  // Reconcile deductions & positive system cost
+  const isItemDeduction = (item: typeof items[number]) =>
+    item.role === "deduction" ||
+    (typeof item.price === "string" && item.price.startsWith("-")) ||
+    Number(item.price) < 0 ||
+    (!item.role && item.description.toLowerCase().includes("subsidy"));
+
+  const positiveValues = items
+    .filter((item) => !isItemDeduction(item) && Number(item.price) > 0)
+    .map((item) => Number(item.price) || 0);
+  const deductionValues = items
+    .filter((item) => isItemDeduction(item) && Number(item.price) !== 0)
+    .map((item) => Math.abs(Number(item.price) || 0));
+
+  const positiveItemsSum = positiveValues.reduce((sum, v) => sum + v, 0);
+  const totalDeductionsSum = deductionValues.reduce((sum, v) => sum + v, 0);
+
   const positiveSubsidySum = items
     .filter(
       (item) =>
@@ -317,18 +333,37 @@ function renderPage1(doc: typeof PDFDocument, q: Quotation) {
   const netGrandTotal =
     positiveSubsidySum > 0 && Number(q.grand_total) === Number(q.total_system_cost)
       ? Math.max(0, Number(q.grand_total) - positiveSubsidySum)
-      : q.grand_total;
+      : Number(q.grand_total) || Math.max(0, positiveItemsSum - totalDeductionsSum);
 
+  // If items sum directly matches netGrandTotal, use item-by-item positive sum; else fall back to saved total_system_cost
+  const isDirectSignModel = Math.max(0, positiveItemsSum - totalDeductionsSum) === netGrandTotal;
+  const totalPaidByCustomer = isDirectSignModel
+    ? positiveItemsSum
+    : Number(q.total_system_cost) || positiveItemsSum;
+
+  // Separate Card: Total System Cost Paid by Customer (All Positive Amounts Only)
+  currentY += 6;
+  doc.rect(left, currentY, width, 26).fillColor("#f8fafc").strokeColor("#cbd5e1").lineWidth(0.75).fillAndStroke();
+  doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a");
+  doc.text("Total System Cost Paid by Customer", left + 14, currentY + 8.5);
+  doc.font("Helvetica-Bold").fontSize(10).fillColor("#0f172a");
+  doc.text(`${formatIndianNumber(totalPaidByCustomer)}/-`, left + colSr + colDesc + 10, currentY + 8, {
+    width: colPrice - 20,
+    align: "right",
+  });
+  currentY += 30;
+
+  // Net Grand Total Row
   doc.rect(left, currentY, width, 28).fillColor("#0f172a").fill();
   doc.font("Helvetica-Bold").fontSize(9.5).fillColor("#ffffff");
-  doc.text("Net Grand Total (After Central & Gujarat Subsidies)", left + 14, currentY + 9);
+  doc.text("Net Grand Total", left + 14, currentY + 9);
 
   doc.font("Helvetica-Bold").fontSize(11).fillColor("#38bdf8");
   doc.text(`${formatIndianNumber(netGrandTotal)}/-`, left + colSr + colDesc + 10, currentY + 8, {
     width: colPrice - 20,
     align: "right",
   });
-  currentY += 38;
+  currentY += 36;
 
   // WARRANTIES SECTION
   const wSectionY = currentY + 4;
